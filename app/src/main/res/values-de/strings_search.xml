@@ -135,7 +135,7 @@
     <string name="search_kw_upd_block">systemupdate update popup pop-up automatisch download blockieren aktualisierung</string>
     <string name="search_kw_upd_sota">sota xms stilles update systemkomponente komponenten aktualisierung SOTA-Komponentenupdates</string>
     <string name="search_kw_upd_sota_filter">sota filter paketname bestimmtes paket stilles update blockieren</string>
-    <string name="search_kw_upd_mod_device">gerät vortäuschen spoof mod_device pandora versionsprüfung</string>
+    <string name="search_kw_upd_mod_device">gerät vortäuschen spoof mod_device pandora versionsprüfung anderes modell</string>
     <string name="search_kw_upd_spoof_android">systemupdate vortäuschen spoof android version android17</string>
     <string name="search_kw_upd_spoof_os">systemupdate vortäuschen spoof hyperos version xms version XMS-Version</string>
     <string name="search_kw_dl_block_xldir">downloads xldownload xunlei cache ordner datenmüll verzeichnis</string>

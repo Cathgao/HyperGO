@@ -907,7 +907,8 @@
     <string name="block_silent_sota_component_updates_summary">系统应用不再在后台自动更新，也收不到其中的修复</string>
     <string name="filter_sota_by_package_name">只阻止指定应用的静默更新</string>
     <string name="filter_sota_by_package_name_hint">上面的开关关闭时生效</string>
-    <string name="version_check_spoofing">检查更新时使用的版本信息</string>
+    <string name="version_check_spoofing">查询其他机型的更新</string>
+    <string name="version_check_spoofing_summary">仅用于查看，不要安装其他机型的更新包</string>
     <string name="spoof_device_codename_mod_device">自定义机型代号</string>
     <string name="spoof_device_codename_mod_device_hint">留空使用本机代号，例如 pandora</string>
     <string name="spoof_android_version">自定义 Android 版本</string>
@@ -1812,6 +1813,7 @@
     <string name="risk_signature_checks">系统会接受被修改或重新签名的安装包。恶意安装包可能顶替已安装的应用并读取其数据。请只安装来源可信的安装包，不需要时及时关闭。</string>
     <string name="risk_protected_apps">系统必需的应用也会变得可以卸载，删错可能导致手机无法开机。操作前请先备份数据。</string>
     <string name="risk_ota_validation">系统更新将不再检查所选安装包。机型不符或已损坏的包可能导致手机无法开机，刷入前请自行核对机型和版本。</string>
+    <string name="risk_other_model">系统更新会按你填写的机型查找更新。找到的更新包不适用于这部手机，安装后可能无法开机。仅用于查看，看完后请清空机型代号。</string>
     <string name="risk_older_patch">仅在手机显示的补丁日期被其他模块改过时使用。如果更新的安全补丁确实比手机现有的旧，安装后可能无法解锁手机里的数据，只能清除数据。更新前请先备份。</string>
     <string name="risk_thermal_limits">手机发热时系统不再降频或关闭应用，机身可能明显变烫，电池老化也会加快。使用时请留意温度。</string>
     <string name="risk_fixed_debug_port">同一网络中的任何设备都可以尝试连接调试端口。请只在可信网络中使用，用完后关闭。</string>

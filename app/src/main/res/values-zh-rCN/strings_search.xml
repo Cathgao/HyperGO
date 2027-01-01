@@ -135,7 +135,7 @@
     <string name="search_kw_upd_block">系统更新 更新弹窗 自动下载 防更新 屏蔽新版本弹窗</string>
     <string name="search_kw_upd_sota">sota xms 静默更新 系统组件更新 拦截 静默组件更新</string>
     <string name="search_kw_upd_sota_filter">sota 细粒度 包名过滤 指定包 静默更新屏蔽 仅屏蔽指定应用的</string>
-    <string name="search_kw_upd_mod_device">机型伪装 mod_device pandora 版本检测 伪装机型代号</string>
+    <string name="search_kw_upd_mod_device">机型伪装 mod_device pandora 版本检测 伪装机型代号 其他机型</string>
     <string name="search_kw_upd_spoof_android">系统更新 伪装android版本 android17 版本号伪装</string>
     <string name="search_kw_upd_spoof_os">系统更新 伪装hyperos版本 xms版本 澎湃版本伪装 版本号</string>
     <string name="search_kw_dl_block_xldir">下载管理 xldownload 迅雷缓存目录 文件夹 垃圾目录 downloads 阻止创建</string>

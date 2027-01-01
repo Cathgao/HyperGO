@@ -907,7 +907,8 @@
     <string name="block_silent_sota_component_updates_summary">システムアプリがバックグラウンドで更新されなくなり、更新に含まれる修正も届きません</string>
     <string name="filter_sota_by_package_name">指定したアプリのサイレント更新だけをブロック</string>
     <string name="filter_sota_by_package_name_hint">上のスイッチがオフのときに有効</string>
-    <string name="version_check_spoofing">更新の確認に使うバージョン情報</string>
+    <string name="version_check_spoofing">別の機種の更新を確認</string>
+    <string name="version_check_spoofing_summary">確認専用です。別の機種用のパッケージはインストールしないでください</string>
     <string name="spoof_device_codename_mod_device">機種のコードネームをカスタマイズ</string>
     <string name="spoof_device_codename_mod_device_hint">空欄の場合はこの端末のものを使用（例: pandora）</string>
     <string name="spoof_android_version">Androidのバージョンをカスタマイズ</string>
@@ -1812,6 +1813,7 @@
     <string name="risk_signature_checks">改変または再署名されたパッケージもインストールできるようになります。悪意のあるパッケージがインストール済みのアプリを置き換え、データを読み取るおそれがあります。信頼できる提供元のパッケージだけをインストールし、不要になったらオフにしてください。</string>
     <string name="risk_protected_apps">システムに必要なアプリも削除できるようになります。誤って削除すると端末が起動しなくなることがあります。先にデータをバックアップしてください。</string>
     <string name="risk_ota_validation">選択したパッケージの検証が行われなくなります。別の機種用や破損したパッケージをインストールすると、端末が起動しなくなることがあります。インストール前に機種とバージョンを確認してください。</string>
+    <string name="risk_other_model">入力した機種の更新を探すようになります。見つかった更新はこの端末用ではなく、インストールすると起動しなくなることがあります。確認だけに使い、終わったらコードネームを消してください。</string>
     <string name="risk_older_patch">他のモジュールがパッチの日付を変更している場合にのみ使用してください。更新のセキュリティパッチが端末より本当に古い場合、更新後にデータのロックを解除できなくなり、消去が必要になることがあります。先にデータをバックアップしてください。</string>
     <string name="risk_thermal_limits">端末が熱くなっても、速度の抑制やアプリの終了が行われなくなります。本体がかなり熱くなり、バッテリーの劣化が早まることがあります。温度に注意してください。</string>
     <string name="risk_fixed_debug_port">同じネットワーク上のどのデバイスからもデバッグポートへの接続を試せるようになります。信頼できるネットワークでのみ使用し、使い終わったらオフにしてください。</string>

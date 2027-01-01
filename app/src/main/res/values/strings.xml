@@ -907,7 +907,8 @@
     <string name="block_silent_sota_component_updates_summary">System apps no longer update in the background, and miss the fixes that come with it</string>
     <string name="filter_sota_by_package_name">Block silent updates for selected apps only</string>
     <string name="filter_sota_by_package_name_hint">Applies when the switch above is off</string>
-    <string name="version_check_spoofing">Version info used to check for updates</string>
+    <string name="version_check_spoofing">Look up updates for other models</string>
+    <string name="version_check_spoofing_summary">Only for looking. Do not install packages for other models</string>
     <string name="spoof_device_codename_mod_device">Custom device codename</string>
     <string name="spoof_device_codename_mod_device_hint">Leave blank for your own, e.g. pandora</string>
     <string name="spoof_android_version">Custom Android version</string>
@@ -1812,6 +1813,7 @@
     <string name="risk_signature_checks">Android will accept modified or re-signed packages. A malicious package could replace an installed app and read its data. Only install packages from sources you trust, and turn this off when you no longer need it.</string>
     <string name="risk_protected_apps">This also lets you remove apps the system needs. Removing the wrong one can keep the phone from starting. Back up your data first.</string>
     <string name="risk_ota_validation">The updater no longer checks the package you choose. A package for another model or a damaged one can keep the phone from starting. Check the model and version yourself before installing.</string>
+    <string name="risk_other_model">The updater will look for updates of the model you enter. They are not made for this phone, and installing one can keep it from starting. Only use this for looking, and clear the codename afterwards.</string>
     <string name="risk_older_patch">Only for phones on which another module changed the patch date. If the update really has an older security patch than the phone, your data may no longer unlock afterwards and would have to be erased. Back up first.</string>
     <string name="risk_thermal_limits">The system no longer slows down or closes apps when the phone gets hot. The phone can become very hot and the battery can age faster. Keep an eye on the temperature.</string>
     <string name="risk_fixed_debug_port">Any device on the same network can then try to connect to the debugging port. Only use this on networks you trust, and turn it off afterwards.</string>

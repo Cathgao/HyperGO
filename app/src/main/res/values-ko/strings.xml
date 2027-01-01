@@ -907,7 +907,8 @@
     <string name="block_silent_sota_component_updates_summary">시스템 앱이 더 이상 백그라운드에서 업데이트되지 않으며, 업데이트에 포함된 오류 수정도 받지 못합니다</string>
     <string name="filter_sota_by_package_name">선택한 앱만 백그라운드 업데이트 차단</string>
     <string name="filter_sota_by_package_name_hint">위 스위치가 꺼져 있을 때 적용됩니다</string>
-    <string name="version_check_spoofing">업데이트 확인에 사용할 버전 정보</string>
+    <string name="version_check_spoofing">다른 기종의 업데이트 찾아보기</string>
+    <string name="version_check_spoofing_summary">확인용입니다. 다른 기종용 패키지는 설치하지 마세요</string>
     <string name="spoof_device_codename_mod_device">사용자 지정 기기 코드명</string>
     <string name="spoof_device_codename_mod_device_hint">비워 두면 이 기기의 코드명 사용, 예: pandora</string>
     <string name="spoof_android_version">사용자 지정 Android 버전</string>
@@ -1812,6 +1813,7 @@
     <string name="risk_signature_checks">수정되거나 다시 서명된 패키지도 설치됩니다. 악성 패키지가 설치된 앱을 대체하고 데이터를 읽을 수 있습니다. 신뢰할 수 있는 출처의 패키지만 설치하고, 필요 없으면 끄세요.</string>
     <string name="risk_protected_apps">시스템에 필요한 앱도 삭제할 수 있게 됩니다. 잘못 삭제하면 휴대전화가 켜지지 않을 수 있습니다. 먼저 데이터를 백업하세요.</string>
     <string name="risk_ota_validation">선택한 패키지를 더 이상 검사하지 않습니다. 다른 기종용이거나 손상된 패키지를 설치하면 휴대전화가 켜지지 않을 수 있습니다. 설치하기 전에 기종과 버전을 직접 확인하세요.</string>
+    <string name="risk_other_model">입력한 기종의 업데이트를 찾습니다. 찾은 업데이트는 이 휴대전화용이 아니며, 설치하면 휴대전화가 켜지지 않을 수 있습니다. 확인용으로만 사용하고, 확인한 후에는 코드명을 지우세요.</string>
     <string name="risk_older_patch">다른 모듈이 패치 날짜를 변경한 경우에만 사용하세요. 업데이트의 보안 패치가 휴대전화보다 실제로 오래된 경우, 설치 후 데이터의 잠금을 해제하지 못해 초기화해야 할 수 있습니다. 먼저 데이터를 백업하세요.</string>
     <string name="risk_thermal_limits">휴대전화가 뜨거워져도 속도를 낮추거나 앱을 종료하지 않습니다. 기기가 매우 뜨거워지고 배터리 노화가 빨라질 수 있습니다. 온도에 주의하세요.</string>
     <string name="risk_fixed_debug_port">같은 네트워크에 있는 모든 기기가 디버깅 포트에 연결을 시도할 수 있습니다. 신뢰할 수 있는 네트워크에서만 사용하고, 사용 후에는 끄세요.</string>

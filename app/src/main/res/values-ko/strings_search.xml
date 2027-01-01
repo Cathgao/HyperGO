@@ -135,7 +135,7 @@
     <string name="search_kw_upd_block">시스템 업데이트 팝업 자동 다운로드 업데이트 차단</string>
     <string name="search_kw_upd_sota">sota xms 자동 업데이트 백그라운드 업데이트 시스템 구성요소 업데이트 알림 없는</string>
     <string name="search_kw_upd_sota_filter">sota 필터 패키지 이름 특정 패키지 자동 업데이트 차단 앱의 SOTA만</string>
-    <string name="search_kw_upd_mod_device">기기 위장 변조 스푸핑 mod_device pandora 버전 확인</string>
+    <string name="search_kw_upd_mod_device">기기 위장 변조 스푸핑 mod_device pandora 버전 확인 다른 기종</string>
     <string name="search_kw_upd_spoof_android">시스템 업데이트 위장 변조 스푸핑 안드로이드 android 버전 android17</string>
     <string name="search_kw_upd_spoof_os">시스템 업데이트 위장 변조 스푸핑 hyperos 하이퍼os 버전 xms 버전</string>
     <string name="search_kw_dl_block_xldir">다운로드 downloads xldownload xunlei 캐시 폴더 정크 불필요한 디렉터리</string>

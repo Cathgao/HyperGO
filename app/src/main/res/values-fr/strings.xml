@@ -907,7 +907,8 @@
     <string name="block_silent_sota_component_updates_summary">Les applis système ne se mettent plus à jour en arrière-plan et ne reçoivent plus les correctifs associés</string>
     <string name="filter_sota_by_package_name">Bloquer les mises à jour silencieuses par appli</string>
     <string name="filter_sota_by_package_name_hint">S’applique lorsque l’option ci-dessus est désactivée</string>
-    <string name="version_check_spoofing">Infos de version pour la recherche de mises à jour</string>
+    <string name="version_check_spoofing">Consulter les mises à jour d’autres modèles</string>
+    <string name="version_check_spoofing_summary">Pour consultation seulement. N’installez pas de package destiné à un autre modèle</string>
     <string name="spoof_device_codename_mod_device">Personnaliser le nom de code de l’appareil</string>
     <string name="spoof_device_codename_mod_device_hint">Laissez vide pour garder le vôtre, ex. : pandora</string>
     <string name="spoof_android_version">Personnaliser la version d’Android</string>
@@ -1812,6 +1813,7 @@
     <string name="risk_signature_checks">Android acceptera des packages modifiés ou resignés. Un package malveillant pourrait remplacer une appli installée et lire ses données. N’installez que des packages de sources fiables et désactivez cette option dès qu’elle n’est plus utile.</string>
     <string name="risk_protected_apps">Vous pourrez aussi supprimer des applis nécessaires au système. Une erreur peut empêcher le téléphone de démarrer. Sauvegardez d’abord vos données.</string>
     <string name="risk_ota_validation">Le package choisi n’est plus vérifié. Un package endommagé ou destiné à un autre modèle peut empêcher le téléphone de démarrer. Vérifiez vous-même le modèle et la version avant l’installation.</string>
+    <string name="risk_other_model">La recherche portera sur les mises à jour du modèle indiqué. Elles ne sont pas prévues pour ce téléphone, et en installer une peut l’empêcher de démarrer. Servez-vous-en seulement pour consulter, puis effacez le nom de code.</string>
     <string name="risk_older_patch">À n’utiliser que si un autre module a modifié la date du correctif. Si le correctif de la mise à jour est réellement plus ancien que celui du téléphone, vos données risquent de ne plus pouvoir être déverrouillées et devront être effacées. Sauvegardez-les d’abord.</string>
     <string name="risk_thermal_limits">Le système ne ralentit ni ne ferme plus les applis en cas de surchauffe. Le téléphone peut devenir très chaud et la batterie vieillir plus vite. Surveillez la température.</string>
     <string name="risk_fixed_debug_port">Tout appareil du même réseau pourra tenter de se connecter au port de débogage. Utilisez cette option uniquement sur des réseaux fiables et désactivez-la ensuite.</string>

@@ -135,7 +135,7 @@
     <string name="search_kw_upd_block">システムアップデート 更新 ポップアップ 自動 ダウンロード ブロック 停止</string>
     <string name="search_kw_upd_sota">sota xms サイレント 更新 アップデート システムコンポーネント SOTAコンポーネント</string>
     <string name="search_kw_upd_sota_filter">sota 除外 フィルタ パッケージ名 指定 サイレント 更新 ブロック みブロック</string>
-    <string name="search_kw_upd_mod_device">機種 偽装 mod_device pandora バージョンチェック コードネーム 機種コードネーム</string>
+    <string name="search_kw_upd_mod_device">機種 偽装 mod_device pandora バージョンチェック コードネーム 機種コードネーム 別の機種</string>
     <string name="search_kw_upd_spoof_android">システムアップデート 偽装 android バージョン android17 Androidバージョン</string>
     <string name="search_kw_upd_spoof_os">システムアップデート 偽装 hyperos バージョン xms XMSバージョン</string>
     <string name="search_kw_dl_block_xldir">ダウンロード xldownload xunlei キャッシュ フォルダ 不要 ディレクトリ downloads</string>

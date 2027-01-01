@@ -135,7 +135,7 @@
     <string name="search_kw_upd_block">تحديث النظام نافذة منبثقة تنزيل تلقائي حظر منع الاصدار</string>
     <string name="search_kw_upd_sota">sota xms تحديث صامت مكونات النظام حظر الصامتة</string>
     <string name="search_kw_upd_sota_filter">sota تصفية فلتر اسم الحزمة حزمة محددة تحديث صامت حظر</string>
-    <string name="search_kw_upd_mod_device">تزييف الجهاز انتحال mod_device pandora التحقق من الإصدار الاصدار</string>
+    <string name="search_kw_upd_mod_device">تزييف الجهاز انتحال mod_device pandora التحقق من الإصدار الاصدار طراز آخر</string>
     <string name="search_kw_upd_spoof_android">تحديث النظام تزييف انتحال إصدار android android17 اصدار</string>
     <string name="search_kw_upd_spoof_os">تحديث النظام تزييف انتحال إصدار hyperos xms اصدار</string>
     <string name="search_kw_dl_block_xldir">التنزيلات xldownload xunlei مجلد ذاكرة مؤقتة كاش مهملات دليل downloads حظر</string>
