@@ -406,7 +406,7 @@
     <string name="reset_all_settings">모든 설정 초기화</string>
     <string name="reset_status_bar_message">상태 표시줄의 모든 설정이 즉시 기본값으로 돌아갑니다.</string>
     <string name="reset">초기화</string>
-    <string name="reset_all_message">상태 표시줄, 시스템, 앱의 모든 설정이 기본값으로 돌아갑니다.</string>
+    <string name="reset_all_message">상태 표시줄, 시스템, 앱의 모든 설정이 기본값으로 돌아갑니다. ‘내 기기’ 템플릿, 직접 만든 빛과 Alive 배경화면, 가져온 글꼴과 사진은 그대로 유지됩니다.</string>
     <string name="reset_all">모두 초기화</string>
 
     <!-- About screen -->
@@ -1550,7 +1550,7 @@
     <string name="run_export_device">휴대전화와 버전</string>
     <string name="run_export_device_summary">기종, 시스템, LSPosed, HyperGO</string>
     <string name="run_export_settings">HyperGO 설정</string>
-    <string name="run_export_settings_summary">입력한 문구는 포함, 글꼴과 사진은 제외</string>
+    <string name="run_export_settings_summary">목록과 개인 문구는 개수만 들어갑니다. 시계와 두 줄 표시에 입력한 문구는 포함되고 글꼴과 사진은 제외됩니다</string>
     <string name="run_export_results">앱별 결과</string>
     <string name="run_export_log">전체 로그</string>
     <string name="run_export_log_summary">루트 필요. 없어도 나머지는 내보냅니다</string>

@@ -67,6 +67,7 @@ import com.eggfine.hypergo.ui.share.SharePicture
 import com.eggfine.hypergo.ui.share.SharedConfigCodec
 import com.eggfine.hypergo.ui.share.SharedFiles
 import com.eggfine.hypergo.ui.share.Sharing
+import com.eggfine.hypergo.ui.share.reportSettings
 import com.eggfine.hypergo.ui.share.undoLights
 import com.eggfine.hypergo.utils.WifiStaticIpState
 import com.eggfine.hypergo.utils.WirelessAdbManager
@@ -802,13 +803,13 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun resetStatusBarConfig() = undoable(HyperGoApp.str(R.string.status_bar_settings_reset)) {
-        store(statusBar = StatusBarConfig())
+        store(statusBar = SettingCatalog.resetAll(localState.value.config).statusBar)
     }
 
     fun resetAllConfig() = undoable(HyperGoApp.str(R.string.all_module_settings_restored_defaults)) {
         setModuleEnabled(true)
         setDebugLogEnabled(false)
-        restore(ConfigSnapshot())
+        restore(SettingCatalog.resetAll(localState.value.config))
         syncLauncherIcon()
     }
 
@@ -1353,7 +1354,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             val problems = reports?.let { RunRecord.of(it, localState.value.config).problems }.orEmpty().map {
                 "${it.packageName}：${app.getString(it.page.titleRes)}，${it.details.replace("\n", " | ")}"
             }
-            val file = ReportExporter.create(app, prefs, framework, reports, problems)
+            val settings = withContext(Dispatchers.Default) { reportSettings(prefs.readAllLocalPrefsSnapshot()) }
+            val file = ReportExporter.create(app, settings, framework, reports, problems)
             localState.value = localState.value.copy(isExporting = false, hookReports = reports)
             if (file == null || !SharedFiles.share(app, file, "application/zip")) showMessage(HyperGoApp.str(R.string.run_export_failed))
         }

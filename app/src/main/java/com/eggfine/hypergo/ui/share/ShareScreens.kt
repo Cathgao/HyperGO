@@ -80,7 +80,7 @@ fun ShareSettingsPage(
 ) {
     var showPicture by remember { mutableStateOf(false) }
     val pages = remember(draft.entries) { draft.entries.groupBy { it.page }.toList() }
-    val hasLeftOut = remember(draft.entries) { draft.entries.any { Sharing.isPersonal(it) || Sharing.riskOf(it, draft.config) != null } }
+    val hasLeftOut = remember(draft.entries) { draft.entries.any { !Sharing.isPlain(it, draft.config) } }
 
     PageWithButtons(
         contentPadding = contentPadding,
@@ -403,7 +403,7 @@ private fun SettingRow(entry: SettingEntry, value: String, config: ConfigSnapsho
         }
         if (isRisky) {
             Tag(stringResource(R.string.share_tag_risky), Tone.BAD)
-        } else if (Sharing.isPersonal(entry)) {
+        } else if (Sharing.isPersonal(entry, config)) {
             Tag(stringResource(R.string.share_tag_personal), Tone.WARNING)
         }
     }

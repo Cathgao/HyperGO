@@ -7,6 +7,7 @@ import com.eggfine.hypergo.data.FrameworkStatus
 import com.eggfine.hypergo.hook.core.SystemBridge
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -14,13 +15,20 @@ import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
+/** The stored settings for a report. What is [personal] is not among the [values], there is only how much of it there is. */
+class ReportSettings(val values: Map<String, Any?>, val personal: Map<String, Int>) {
+    /** Like a backup, so that it can be imported to try the settings out. That leaves out what is personal. */
+    fun toJson(): JSONObject = BackupAndRestoreHelper.toJson(values)
+        .put("personal", JSONObject().apply { for ((key, count) in personal) put(key, "已填 $count 项") })
+}
+
 /** Puts what helps to find a problem into one file. Nothing leaves the phone until the user shares it. */
 object ReportExporter {
 
     /** Written for the developer, so [summary] and the names of the files are not translated. */
     suspend fun create(
         context: Context,
-        prefs: HyperGoPreferences,
+        settings: ReportSettings,
         framework: FrameworkStatus,
         reports: HookReports?,
         problems: List<String>
@@ -40,7 +48,7 @@ object ReportExporter {
                     zip.closeEntry()
                 }
                 add("summary.txt", summary(framework, reports, problems, hasLog = log != null))
-                add("settings.json", BackupAndRestoreHelper.toJson(prefs).toString(2))
+                add("settings.json", settings.toJson().toString(2))
                 add("results.json", "[" + SystemBridge.readReports().orEmpty().joinToString(",\n") + "]")
                 if (log != null) {
                     add("log.txt", log)

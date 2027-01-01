@@ -406,7 +406,7 @@
     <string name="reset_all_settings">Alle Einstellungen zurücksetzen</string>
     <string name="reset_status_bar_message">Alle Einstellungen der Statusleiste werden sofort auf die Standardwerte zurückgesetzt.</string>
     <string name="reset">Zurücksetzen</string>
-    <string name="reset_all_message">Alle Einstellungen für Statusleiste, System und Apps werden auf die Standardwerte zurückgesetzt.</string>
+    <string name="reset_all_message">Alle Einstellungen für Statusleiste, System und Apps werden auf die Standardwerte zurückgesetzt. Deine Vorlagen für „Mein Gerät“, deine Lichter und Alive-Hintergründe sowie importierte Schriften und Bilder bleiben erhalten.</string>
     <string name="reset_all">Alle zurücksetzen</string>
 
     <!-- About screen -->
@@ -1550,7 +1550,7 @@
     <string name="run_export_device">Handy und Versionen</string>
     <string name="run_export_device_summary">Modell, System, LSPosed, HyperGO</string>
     <string name="run_export_settings">Deine HyperGO-Einstellungen</string>
-    <string name="run_export_settings_summary">Mit deinen Texten, ohne Schriften und Bilder</string>
+    <string name="run_export_settings_summary">Listen und persönliche Texte nur als Anzahl. Texte in Uhr und zwei Zeilen sind enthalten, Schriften und Bilder nicht</string>
     <string name="run_export_results">Ergebnisse aller Apps</string>
     <string name="run_export_log">Vollständiges Protokoll</string>
     <string name="run_export_log_summary">Braucht Root. Der Rest geht auch ohne</string>
