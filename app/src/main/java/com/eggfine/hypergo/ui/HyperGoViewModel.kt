@@ -49,7 +49,6 @@ import com.eggfine.hypergo.data.UpdateChecker
 import com.eggfine.hypergo.data.UpdateDownload
 import com.eggfine.hypergo.data.UpdateDownloader
 import com.eggfine.hypergo.data.UpdateException
-import com.eggfine.hypergo.hook.core.FrameworkCoreConfig
 import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.SafeModeFuse
 import com.eggfine.hypergo.hook.core.StatusBarConfig
@@ -74,7 +73,6 @@ import com.eggfine.hypergo.ui.share.Sharing
 import com.eggfine.hypergo.ui.share.reportSettings
 import com.eggfine.hypergo.ui.share.undoLights
 import com.eggfine.hypergo.utils.WifiStaticIpState
-import com.eggfine.hypergo.utils.WirelessAdbManager
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
@@ -82,7 +80,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -130,6 +127,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     private val undoHistory = UndoHistory<UndoPoint>()
     private var riskyAction: (() -> Unit)? = null
     private var fusesRead = false
+
+    // Above init, which already needs some of this.
+    private val wireless = WirelessDebugging(application, viewModelScope, localState, prefs, ::askAboutRisk, ::showMessage)
 
     init {
         findDownloadedUpdate()
@@ -183,11 +183,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         initialValue = localState.value
     )
 
-    private val _wifiStaticIpState = MutableStateFlow(WifiStaticIpState())
-    val wifiStaticIpState: StateFlow<WifiStaticIpState> = _wifiStaticIpState.asStateFlow()
-
-    private val _wirelessAdbBusy = MutableStateFlow(false)
-    val wirelessAdbBusy: StateFlow<Boolean> = _wirelessAdbBusy.asStateFlow()
+    val wifiStaticIpState: StateFlow<WifiStaticIpState> = wireless.wifiStaticIpState
+    val wirelessAdbBusy: StateFlow<Boolean> = wireless.wirelessAdbBusy
 
     fun selectTab(tab: HyperGoTab) {
         localState.value = localState.value.copy(
@@ -790,23 +787,6 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         if (LauncherIconHelper.isHidden(ctx) != hidden) LauncherIconHelper.setHidden(ctx, hidden)
     }
 
-    /** Opens or closes the fixed debugging port after a reset, or an undo of one, changed its switch. */
-    private fun syncFixedPort(before: FrameworkCoreConfig) {
-        val after = localState.value.system.framework
-        if (before.adbFixedTcpPortEnabled == after.adbFixedTcpPortEnabled) return
-        val appContext = getApplication<Application>()
-        viewModelScope.launch {
-            _wifiStaticIpState.value = withContext(Dispatchers.IO) {
-                if (after.adbFixedTcpPortEnabled) {
-                    WirelessAdbManager.enableFixedTcpPort(after.adbFixedTcpPort)
-                } else {
-                    WirelessAdbManager.disableFixedTcpPort()
-                }
-                WirelessAdbManager.queryState(appContext)
-            }
-        }
-    }
-
     fun applyPreset(preset: HyperGoPreset) {
         undoable(HyperGoApp.str(R.string.preset_applied, HyperGoApp.str(preset.titleRes))) {
             val changed = preset.applyTo(localState.value.config)
@@ -829,7 +809,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     private fun restore(config: ConfigSnapshot) {
         val before = localState.value.system.framework
         store(config.statusBar, config.system)
-        syncFixedPort(before)
+        wireless.syncFixedPort(before)
     }
 
     fun setHideLauncherIcon(hidden: Boolean) {
@@ -978,7 +958,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             if (draft.selectedAlive.isNotEmpty()) alive.restore(draft.selectedAlive)
             alive.add(wallpapers)
             syncLauncherIcon()
-            syncFixedPort(before)
+            wireless.syncFixedPort(before)
         }
         navigateBack()
     }
@@ -1225,138 +1205,23 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         ) { RootRestartHelper.restartSinglePackage(pkg) }
     }
 
-    fun refreshWirelessAdbState() {
-        val appContext = getApplication<Application>()
-        viewModelScope.launch {
-            val snapshot = withContext(Dispatchers.IO) {
-                WirelessAdbManager.queryState(appContext)
-            }
-            _wifiStaticIpState.value = snapshot
-            val liveFixedPort = snapshot.persistTcpPort.takeIf { it in 1024..65535 }
-                ?: snapshot.serviceTcpPort.takeIf { it in 1024..65535 }
-            if (liveFixedPort != null) {
-                val curFw = localState.value.system.framework
-                if (!curFw.adbFixedTcpPortEnabled || curFw.adbFixedTcpPort != liveFixedPort) {
-                    val updated = localState.value.system.copy(
-                        framework = curFw.copy(
-                            adbFixedTcpPortEnabled = true,
-                            adbFixedTcpPort = liveFixedPort
-                        )
-                    )
-                    prefs.saveSystemConfig(updated)
-                    localState.value = localState.value.copy(system = updated)
-                }
-            }
-        }
-    }
+    // region Wireless debugging, see WirelessDebugging
+
+    fun refreshWirelessAdbState() = wireless.refreshWirelessAdbState()
 
     fun setFixedTcpPortEnabled(
         enabled: Boolean,
         port: Int = localState.value.system.framework.adbFixedTcpPort
-    ) {
-        if (_wirelessAdbBusy.value) return
-        if (enabled && !prefs.isRiskAccepted(RiskySetting.FIXED_DEBUG_PORT.name)) {
-            askAboutRisk(RiskySetting.FIXED_DEBUG_PORT) { setFixedTcpPortEnabled(enabled = true, port = port) }
-            return
-        }
-        val appContext = getApplication<Application>()
-        val clampedPort = port.coerceIn(1024, 65535)
-        _wirelessAdbBusy.value = true
-        viewModelScope.launch {
-            try {
-                val res = withContext(Dispatchers.IO) {
-                    if (enabled) {
-                        WirelessAdbManager.enableFixedTcpPort(clampedPort)
-                    } else {
-                        WirelessAdbManager.disableFixedTcpPort()
-                    }
-                }
-                if (res.success) {
-                    val updated = localState.value.system.let { cur ->
-                        cur.copy(
-                            framework = cur.framework.copy(
-                                adbFixedTcpPortEnabled = enabled,
-                                adbFixedTcpPort = clampedPort
-                            )
-                        )
-                    }
-                    prefs.saveSystemConfig(updated)
-                    localState.value = localState.value.copy(system = updated)
-                    val latest = withContext(Dispatchers.IO) {
-                        WirelessAdbManager.queryState(appContext)
-                    }
-                    _wifiStaticIpState.value = latest
-                } else if (res.message.contains("Root")) {
-                    localState.value = localState.value.copy(
-                        installedRootManager = RootRestartHelper.detectInstalledRootManager(appContext),
-                        needsRootAuthPrompt = true,
-                        canRebootInstead = false
-                    )
-                }
-                showMessage(res.message)
-            } finally {
-                _wirelessAdbBusy.value = false
-            }
-        }
-    }
+    ) = wireless.setFixedTcpPortEnabled(enabled, port)
 
-    fun updateFixedTcpPortNumber(port: Int) {
-        if (port !in 1024..65535) {
-            showMessage(HyperGoApp.str(R.string.port_range_error))
-            return
-        }
-        val curFw = localState.value.system.framework
-        val updated = localState.value.system.copy(
-            framework = curFw.copy(adbFixedTcpPort = port)
-        )
-        prefs.saveSystemConfig(updated)
-        localState.value = localState.value.copy(system = updated)
-        if (curFw.adbFixedTcpPortEnabled) {
-            setFixedTcpPortEnabled(enabled = true, port = port)
-        } else {
-            showMessage(HyperGoApp.str(R.string.fixed_port_set_it_takes_effect, port))
-        }
-    }
+    fun updateFixedTcpPortNumber(port: Int) = wireless.updateFixedTcpPortNumber(port)
 
-    fun applyCurrentWifiStaticIp(targetIp: String, disableRandomMac: Boolean = true) {
-        if (_wirelessAdbBusy.value) return
-        val appContext = getApplication<Application>()
-        _wirelessAdbBusy.value = true
-        viewModelScope.launch {
-            try {
-                val res = withContext(Dispatchers.IO) {
-                    WirelessAdbManager.applyStaticIp(appContext, targetIp, disableRandomMac)
-                }
-                val latest = withContext(Dispatchers.IO) {
-                    WirelessAdbManager.queryState(appContext)
-                }
-                _wifiStaticIpState.value = latest
-                showMessage(res.message)
-            } finally {
-                _wirelessAdbBusy.value = false
-            }
-        }
-    }
+    fun applyCurrentWifiStaticIp(targetIp: String, disableRandomMac: Boolean = true) =
+        wireless.applyCurrentWifiStaticIp(targetIp, disableRandomMac)
 
-    fun restoreCurrentWifiDhcp() {
-        if (_wirelessAdbBusy.value) return
-        val appContext = getApplication<Application>()
-        _wirelessAdbBusy.value = true
-        viewModelScope.launch {
-            try {
-                val res = withContext(Dispatchers.IO) {
-                    WirelessAdbManager.restoreDhcp(appContext)
-                }
-                val latest = withContext(Dispatchers.IO) {
-                    WirelessAdbManager.queryState(appContext)
-                }
-                _wifiStaticIpState.value = latest
-                showMessage(res.message)
-            } finally {
-                _wirelessAdbBusy.value = false
-            }
-        }
-    }
+    fun restoreCurrentWifiDhcp() = wireless.restoreCurrentWifiDhcp()
+
+    // endregion
 
     /** After a restart, once the apps had time to start and report. */
     private fun refreshReportsSoon() {
