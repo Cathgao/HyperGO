@@ -1697,6 +1697,7 @@
     <string name="adb_port_clear_failed">Impossible de désactiver le port fixe (exit=%1$s)</string>
     <string name="adb_port_cleared">Port fixe désactivé. Le débogage sans fil revient au réglage par défaut du système</string>
     <string name="adb_port_clear_incomplete">Le port fixe n’a pas été entièrement effacé (persist=%1$s, service=%2$s)</string>
+    <string name="fixed_port_kept_without_root">Le port de débogage fixe n’a pas été modifié, faute d’accès root. Autorisez HyperGO dans votre gestionnaire root, puis réglez-le à nouveau</string>
     <string name="bridge_not_ready">Effectuez un redémarrage logiciel du téléphone, puis définissez l’IP statique</string>
     <string name="bridge_window_service_unavailable">Impossible de joindre le service système. Redémarrez HyperGO et réessayez</string>
     <string name="bridge_version_mismatch">Aucun redémarrage logiciel du téléphone depuis la mise à jour du module (v=%1$s). Effectuez-en un</string>

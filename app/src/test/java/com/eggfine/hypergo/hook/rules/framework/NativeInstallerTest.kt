@@ -86,6 +86,20 @@ class NativeInstallerTest {
         assertFalse(installers.getValue(xiaomi).getInstalled(0))
     }
 
+    /** As a later version of the system could have it: the state can be set, but not be read under this name. */
+    @Suppress("unused")
+    private class SilentSetting {
+        val users = mutableSetOf<Int>()
+        fun setInstalled(isInstalled: Boolean, user: Int) { if (isInstalled) users += user else users -= user }
+    }
+
+    @Test
+    fun `it is left alone when the system does not tell whether it is there`() {
+        val android = SilentSetting()
+        assertFalse(bringBackNativeInstaller(Service(Settings(Packages(mapOf(this.android to android))))))
+        assertTrue("${android.users}", android.users.isEmpty())
+    }
+
     @Test
     fun `a system without it, or with other names, is left as it is`() {
         assertFalse(bringBackNativeInstaller(Service(Settings(Packages(emptyMap())))))

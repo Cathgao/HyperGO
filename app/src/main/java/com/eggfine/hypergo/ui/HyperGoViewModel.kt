@@ -63,6 +63,7 @@ import com.eggfine.hypergo.ui.share.Sharing
 import com.eggfine.hypergo.ui.share.reportSettings
 import com.eggfine.hypergo.ui.share.undoLights
 import com.eggfine.hypergo.utils.WifiStaticIpState
+import com.eggfine.hypergo.utils.WirelessAdbActionResult
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -121,7 +122,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     private var fusesRead = false
 
     // Above init, which already needs some of this.
-    private val wireless = WirelessDebugging(application, viewModelScope, localState, prefs, ::askAboutRisk, ::showMessage)
+    private val wireless =
+        WirelessDebugging(application, viewModelScope, localState, prefs, ::askAboutRisk, ::showMessage, ::showPortFailure)
     private val news = ProjectNews(application, viewModelScope, localState, prefs)
     private val sharing = ShareActions(application, viewModelScope, localState, prefs, ::openSubPage, ::showMessage)
 
@@ -591,6 +593,13 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
      * Undo brings that block back as it was, even if it was edited since, and leaves all other settings alone.
      */
     fun replace(message: String, change: () -> Unit) = undoable(message, keepsEdits = false, change)
+
+    /** Takes the place of the message about the import, reset or undo that changed the port, so it offers the same undo. */
+    private fun showPortFailure(result: WirelessAdbActionResult) {
+        undoHistory.offerAgain()
+        val text = if (result.isRootDenied) HyperGoApp.str(R.string.fixed_port_kept_without_root) else result.message
+        showMessage(text, canUndo = undoHistory.newestId != null)
+    }
 
     /** The message that offered to undo step [id] is gone. */
     fun endUndoOffer(id: Int) = undoHistory.offerEnded(id)

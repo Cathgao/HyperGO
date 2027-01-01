@@ -27,6 +27,8 @@ private const val EXTRA_GEEK_UID = "hypergo_uid"
 private const val EXTRA_GEEK_MIN_SDK = "hypergo_min_sdk"
 private const val EXTRA_GEEK_TARGET_SDK = "hypergo_target_sdk"
 
+private val HookConfigStore.showsAppDetails: Boolean get() = moduleEnabled && system.security.enhanceAppInfoGeekDetails
+
 /** `enhanceAppInfoGeekDetails`: more about an app on its info page, to be copied with a tap, and its icon opens it. */
 internal fun HookStrategy.installAppInfoDetailsHooks(
     module: XposedModule,
@@ -84,7 +86,7 @@ internal fun HookStrategy.installAppInfoDetailsHooks(
             val iconUriField = ReflectHelper.findFieldOrNull(titlePrefCls, "b")
 
             ReflectHelper.hookAfter(module, "${id}_app_detail_title_bind", bindMethod) { chain, _ ->
-                if (!config.moduleEnabled || !config.system.security.enhanceAppInfoGeekDetails) return@hookAfter
+                if (!config.showsAppDetails) return@hookAfter
                 val pref = chain.thisObject ?: return@hookAfter
                 val extras = ReflectHelper.invokeMethod(pref, "getExtras") as? Bundle
                 val pkg = extras?.getString(EXTRA_GEEK_PKG)?.takeIf { it.isNotBlank() }
@@ -97,7 +99,7 @@ internal fun HookStrategy.installAppInfoDetailsHooks(
                 if (iconView != null) {
                     iconView.isClickable = true
                     iconView.setOnClickListener { v ->
-                        if (!config.moduleEnabled || !config.system.security.enhanceAppInfoGeekDetails) return@setOnClickListener
+                        if (!config.showsAppDetails) return@setOnClickListener
                         val ctx = v.context ?: return@setOnClickListener
                         val launchIntent = ctx.packageManager.getLaunchIntentForPackage(pkg)
                         if (launchIntent != null) {
@@ -108,6 +110,8 @@ internal fun HookStrategy.installAppInfoDetailsHooks(
                         }
                     }
                     iconView.setOnLongClickListener { v ->
+                        // A page that is open keeps its listeners and rows when this is turned off.
+                        if (!config.showsAppDetails) return@setOnLongClickListener false
                         copyTextWithToast(module, v.context, pkg)
                         true
                     }
@@ -157,7 +161,7 @@ internal fun HookStrategy.installAppInfoDetailsHooks(
                 val screen = runCatching { getScreenMethod?.invoke(frag) }.getOrNull() ?: return@hookAfter
                 val existingCat = runCatching { findPrefMethod?.invoke(frag, GEEK_CATEGORY_KEY) }.getOrNull()
 
-                if (!config.moduleEnabled || !config.system.security.enhanceAppInfoGeekDetails) {
+                if (!config.showsAppDetails) {
                     if (existingCat != null) {
                         runCatching { removePrefMethod?.invoke(screen, existingCat) }
                     }
@@ -210,7 +214,7 @@ internal fun HookStrategy.installAppInfoDetailsHooks(
             ReflectHelper.hookSafe(module, "${id}_app_detail_geek_copy", clickMethod) { chain ->
                 val pref = chain.args.getOrNull(0)
                 val key = ReflectHelper.invokeMethod(pref, "getKey") as? String
-                if (key != null && key.startsWith("hypergo_geek_")) {
+                if (config.showsAppDetails && key != null && key.startsWith("hypergo_geek_")) {
                     val summary = (ReflectHelper.invokeMethod(pref, "getSummary") as? CharSequence)?.toString()
                     val ctx = ReflectHelper.invokeMethod(pref, "getContext") as? Context
                     if (!summary.isNullOrBlank() && ctx != null) {

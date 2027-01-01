@@ -134,11 +134,17 @@ internal class NativeInstaller(private val id: String) {
     }
 }
 
-/** Undoes that HyperOS has marked it as not installed for the main user. The answer is whether it is there now. */
+/**
+ * Undoes that HyperOS has marked it as not installed for the main user. The answer is whether it is there now.
+ *
+ * Where the system does not tell, nothing is changed: with two installers that nobody knows about, it would look for the default
+ * of the user while it starts, and not get through.
+ */
 internal fun bringBackNativeInstaller(service: Any?): Boolean {
     val settings = ReflectHelper.getFieldValue<Any>(service, "mPkgSettings")
     val packages = ReflectHelper.getFieldValue<Any>(settings, "mPackages")
     val installer = ReflectHelper.invokeMethod(packages, "get", ANDROID) ?: return false
+    if (ReflectHelper.invokeMethod(installer, "getInstalled", 0) !is Boolean) return false
     ReflectHelper.invokeMethod(installer, "setInstalled", true, 0)
     return ReflectHelper.invokeMethod(installer, "getInstalled", 0) == true
 }

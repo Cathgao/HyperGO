@@ -8,6 +8,7 @@ import com.eggfine.hypergo.data.RootRestartHelper
 import com.eggfine.hypergo.hook.core.FrameworkCoreConfig
 import com.eggfine.hypergo.ui.catalog.RiskySetting
 import com.eggfine.hypergo.utils.WifiStaticIpState
+import com.eggfine.hypergo.utils.WirelessAdbActionResult
 import com.eggfine.hypergo.utils.WirelessAdbManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +25,14 @@ internal class WirelessDebugging(
     private val localState: MutableStateFlow<HyperGoUiState>,
     private val prefs: HyperGoPreferences,
     private val askAboutRisk: (RiskySetting, () -> Unit) -> Unit,
-    private val showMessage: (String) -> Unit
+    private val showMessage: (String) -> Unit,
+    /** Shows why an import, a reset or an undo could not open, move or close the fixed port. */
+    private val showPortFailure: (WirelessAdbActionResult) -> Unit,
+    /** Opens this port for good, or closes the fixed port without one. */
+    private val switchPort: suspend (Int?) -> WirelessAdbActionResult = { port ->
+        if (port != null) WirelessAdbManager.enableFixedTcpPort(port) else WirelessAdbManager.disableFixedTcpPort()
+    },
+    private val readSystem: suspend () -> WifiStaticIpState = { WirelessAdbManager.queryState(app) }
 ) {
     private val _wifiStaticIpState = MutableStateFlow(WifiStaticIpState())
     val wifiStaticIpState: StateFlow<WifiStaticIpState> = _wifiStaticIpState.asStateFlow()
@@ -32,28 +40,32 @@ internal class WirelessDebugging(
     private val _wirelessAdbBusy = MutableStateFlow(false)
     val wirelessAdbBusy: StateFlow<Boolean> = _wirelessAdbBusy.asStateFlow()
 
+    private var isSyncingPort = false
+
     fun refreshWirelessAdbState() {
         scope.launch {
-            val snapshot = withContext(Dispatchers.IO) {
-                WirelessAdbManager.queryState(app)
-            }
+            val wasBusy = _wirelessAdbBusy.value
+            val snapshot = withContext(Dispatchers.IO) { readSystem() }
             _wifiStaticIpState.value = snapshot
-            val liveFixedPort = snapshot.persistTcpPort.takeIf { it in 1024..65535 }
-                ?: snapshot.serviceTcpPort.takeIf { it in 1024..65535 }
-            if (liveFixedPort != null) {
-                val curFw = localState.value.system.framework
-                if (!curFw.adbFixedTcpPortEnabled || curFw.adbFixedTcpPort != liveFixedPort) {
-                    val updated = localState.value.system.copy(
-                        framework = curFw.copy(
-                            adbFixedTcpPortEnabled = true,
-                            adbFixedTcpPort = liveFixedPort
-                        )
-                    )
-                    prefs.saveSystemConfig(updated)
-                    localState.value = localState.value.copy(system = updated)
-                }
-            }
+            // What was read while a command runs may be the port from before it.
+            if (wasBusy || _wirelessAdbBusy.value) return@launch
+            snapshot.fixedPort?.let { saveFixedPort(enabled = true, port = it) }
         }
+    }
+
+    /** The port that the system opens on every start, or else has open now. */
+    private val WifiStaticIpState.fixedPort: Int?
+        get() = persistTcpPort.takeIf { it in 1024..65535 } ?: serviceTcpPort.takeIf { it in 1024..65535 }
+
+    private val FrameworkCoreConfig.openPort: Int? get() = adbFixedTcpPort.takeIf { adbFixedTcpPortEnabled }
+
+    private fun saveFixedPort(enabled: Boolean, port: Int) {
+        val system = localState.value.system
+        val framework = system.framework.copy(adbFixedTcpPortEnabled = enabled, adbFixedTcpPort = port)
+        if (framework == system.framework) return
+        val updated = system.copy(framework = framework)
+        prefs.saveSystemConfig(updated)
+        localState.value = localState.value.copy(system = updated)
     }
 
     fun setFixedTcpPortEnabled(enabled: Boolean, port: Int) {
@@ -66,29 +78,11 @@ internal class WirelessDebugging(
         _wirelessAdbBusy.value = true
         scope.launch {
             try {
-                val res = withContext(Dispatchers.IO) {
-                    if (enabled) {
-                        WirelessAdbManager.enableFixedTcpPort(clampedPort)
-                    } else {
-                        WirelessAdbManager.disableFixedTcpPort()
-                    }
-                }
+                val res = withContext(Dispatchers.IO) { switchPort(clampedPort.takeIf { enabled }) }
                 if (res.success) {
-                    val updated = localState.value.system.let { cur ->
-                        cur.copy(
-                            framework = cur.framework.copy(
-                                adbFixedTcpPortEnabled = enabled,
-                                adbFixedTcpPort = clampedPort
-                            )
-                        )
-                    }
-                    prefs.saveSystemConfig(updated)
-                    localState.value = localState.value.copy(system = updated)
-                    val latest = withContext(Dispatchers.IO) {
-                        WirelessAdbManager.queryState(app)
-                    }
-                    _wifiStaticIpState.value = latest
-                } else if (res.message.contains("Root")) {
+                    saveFixedPort(enabled, clampedPort)
+                    _wifiStaticIpState.value = withContext(Dispatchers.IO) { readSystem() }
+                } else if (res.isRootDenied) {
                     localState.value = localState.value.copy(
                         installedRootManager = RootRestartHelper.detectInstalledRootManager(app),
                         needsRootAuthPrompt = true,
@@ -107,15 +101,11 @@ internal class WirelessDebugging(
             showMessage(HyperGoApp.str(R.string.port_range_error))
             return
         }
-        val curFw = localState.value.system.framework
-        val updated = localState.value.system.copy(
-            framework = curFw.copy(adbFixedTcpPort = port)
-        )
-        prefs.saveSystemConfig(updated)
-        localState.value = localState.value.copy(system = updated)
-        if (curFw.adbFixedTcpPortEnabled) {
+        if (localState.value.system.framework.adbFixedTcpPortEnabled) {
+            // Saves the number once the system listens on it.
             setFixedTcpPortEnabled(enabled = true, port = port)
         } else {
+            saveFixedPort(enabled = false, port = port)
             showMessage(HyperGoApp.str(R.string.fixed_port_set_it_takes_effect, port))
         }
     }
@@ -158,23 +148,47 @@ internal class WirelessDebugging(
         }
     }
 
-    /** Opens, moves or closes the fixed debugging port after an import or a reset, or an undo of one, changed it. */
+    /**
+     * Opens, moves or closes the fixed debugging port after an import or a reset, or an undo of one, changed it. If that
+     * fails, the settings go back to the port that is open.
+     */
     fun syncFixedPort(before: FrameworkCoreConfig) {
         val after = localState.value.system.framework
-        fun openPort(config: FrameworkCoreConfig) = config.adbFixedTcpPort.takeIf { config.adbFixedTcpPortEnabled }
-        if (openPort(before) == openPort(after)) return
+        if (before.openPort == after.openPort) return
         // refreshWirelessAdbState() turns the switch on when a computer opened a port. A new number alone must not make
         // that one permanent: the user never agreed to it.
         val onlyMoves = before.adbFixedTcpPortEnabled && after.adbFixedTcpPortEnabled
         if (onlyMoves && !prefs.isRiskAccepted(RiskySetting.FIXED_DEBUG_PORT.name)) return
+        // The command may wait for the root manager. What is changed or undone in the meantime is its next round.
+        if (isSyncingPort) return
+        isSyncingPort = true
+        _wirelessAdbBusy.value = true
         scope.launch {
-            _wifiStaticIpState.value = withContext(Dispatchers.IO) {
-                if (after.adbFixedTcpPortEnabled) {
-                    WirelessAdbManager.enableFixedTcpPort(after.adbFixedTcpPort)
-                } else {
-                    WirelessAdbManager.disableFixedTcpPort()
+            try {
+                var open = before.openPort
+                while (true) {
+                    val wanted = localState.value.system.framework.openPort
+                    if (wanted == open) break
+                    val res = withContext(Dispatchers.IO) { switchPort(wanted) }
+                    val latest = withContext(Dispatchers.IO) { readSystem() }
+                    _wifiStaticIpState.value = latest
+                    open = when {
+                        res.success -> wanted
+                        // Only the system can tell for sure that none is open.
+                        latest.bridgeReady && latest.errorMessage.isBlank() -> latest.fixedPort
+                        else -> latest.fixedPort ?: open
+                    }
+                    val now = localState.value.system.framework
+                    if (!res.success && now.openPort == wanted) {
+                        saveFixedPort(enabled = open != null, port = open ?: now.adbFixedTcpPort)
+                        // Without root access nothing ran, and nothing had to if the port was like this already.
+                        if (open != wanted || !res.isRootDenied) showPortFailure(res)
+                        break
+                    }
                 }
-                WirelessAdbManager.queryState(app)
+            } finally {
+                isSyncingPort = false
+                _wirelessAdbBusy.value = false
             }
         }
     }

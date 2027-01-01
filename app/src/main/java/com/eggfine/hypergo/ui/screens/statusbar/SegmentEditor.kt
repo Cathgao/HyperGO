@@ -93,6 +93,7 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
     // Counts up with every segment that is opened, also while the sheet still slides out from the last one.
     var opened by remember { mutableIntStateOf(0) }
     var hasUnsavedText by remember { mutableStateOf(false) }
+    var isDeleted by remember { mutableStateOf(false) }
     val feedback = LocalHyperGoFeedback.current
     val duplicated = stringResource(R.string.segment_duplicated)
     val discarded = stringResource(R.string.segment_text_discarded)
@@ -100,7 +101,13 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
     fun open(index: Int) {
         opened++
         hasUnsavedText = false
+        isDeleted = false
         editing = index
+    }
+
+    /** The sheet can still be used while it slides out. Once its segment was deleted, the next one is in that place. */
+    fun edit(change: () -> Unit) {
+        if (!isDeleted) change()
     }
 
     val replace = LocalReplaceWithUndo.current
@@ -188,21 +195,28 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
                 position = shown,
                 count = text.segments.size,
                 onUnsavedTextChange = { hasUnsavedText = it },
-                onChange = { changed -> update(text.copy(segments = text.segments.toMutableList().also { it[shown] = changed })) },
+                onChange = { changed -> edit { update(text.copy(segments = text.segments.toMutableList().also { it[shown] = changed })) } },
                 onMove = { to ->
-                    update(text.copy(segments = text.segments.toMutableList().also { it.add(to, it.removeAt(shown)) }))
-                    editing = to
+                    edit {
+                        update(text.copy(segments = text.segments.toMutableList().also { it.add(to, it.removeAt(shown)) }))
+                        editing = to
+                    }
                 },
                 onDuplicate = {
-                    update(text.withCopyOf(shown))
-                    editing = shown + 1
-                    feedback(duplicated)
+                    edit {
+                        update(text.withCopyOf(shown))
+                        editing = shown + 1
+                        feedback(duplicated)
+                    }
                 },
                 onDelete = {
-                    editing = null
-                    hasUnsavedText = false
-                    replace(HyperGoApp.str(R.string.item_removed, segment.text.ifBlank { HyperGoApp.str(R.string.segment_empty) })) {
-                        update(text.copy(segments = text.segments.filterIndexed { i, _ -> i != shown }))
+                    edit {
+                        isDeleted = true
+                        editing = null
+                        hasUnsavedText = false
+                        replace(HyperGoApp.str(R.string.item_removed, segment.text.ifBlank { HyperGoApp.str(R.string.segment_empty) })) {
+                            update(text.copy(segments = text.segments.filterIndexed { i, _ -> i != shown }))
+                        }
                     }
                 }
             )

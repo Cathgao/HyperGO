@@ -1697,6 +1697,7 @@
     <string name="adb_port_clear_failed">Couldn’t turn off the fixed port (exit=%1$s)</string>
     <string name="adb_port_cleared">Fixed port turned off. Wireless debugging is back to the system default</string>
     <string name="adb_port_clear_incomplete">The fixed port wasn’t fully cleared (persist=%1$s, service=%2$s)</string>
+    <string name="fixed_port_kept_without_root">The fixed debugging port wasn’t changed because there is no root access. Allow HyperGO in your root manager, then set it again</string>
     <string name="bridge_not_ready">Soft reboot the phone once, then set the static IP</string>
     <string name="bridge_window_service_unavailable">Couldn’t reach the system service. Restart HyperGO and try again</string>
     <string name="bridge_version_mismatch">The phone hasn’t been soft rebooted since the module update (v=%1$s). Soft reboot once</string>
