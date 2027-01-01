@@ -1568,7 +1568,12 @@ private fun StartIcons(config: StatusBarConfig, now: StatusBarNow, color: Color,
 fun FusedIconPreview(style: FusedIconStyle, state: FusedIconState, color: Color, height: Dp, modifier: Modifier = Modifier) {
     val painter = remember { FusedIconPainter() }
     Canvas(modifier.size(height * style.aspect, height)) {
-        drawIntoCanvas { painter.draw(it.nativeCanvas, size.width / 2f, size.height / 2f, size.height, style, state, color.toArgb()) }
+        drawIntoCanvas {
+            painter.draw(
+                it.nativeCanvas, size.width / 2f, size.height / 2f, size.height, style, state, color.toArgb(),
+                light = backgroundLightFor(color)
+            )
+        }
     }
 }
 

@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -53,7 +54,9 @@ fun SegmentTextPreview(
     val weather = sampleWeather()
     val layout = remember(text, nowMillis, color, scale, typeface, battery, weather, density) {
         val sp = density.density * density.fontScale * scale
-        val content = SegmentRenderer.build(text, Date(nowMillis), locale, battery, weather, SegmentScale(density.density * scale, sp))
+        val content = SegmentRenderer.build(
+            text, Date(nowMillis), locale, battery, weather, SegmentScale(density.density * scale, sp)
+        ) { backgroundLightFor(color) }
         val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG or TextPaint.SUBPIXEL_TEXT_FLAG).apply {
             this.typeface = typeface
             this.color = color.toArgb()
@@ -77,6 +80,9 @@ fun SegmentTextPreview(
         drawIntoCanvas { layout.draw(it.nativeCanvas) }
     }
 }
+
+/** The background of a preview that is drawn in [ink], as the status bar would see it. */
+internal fun backgroundLightFor(ink: Color): Float = if (ink.luminance() < 0.5f) 1f else 0f
 
 /** The weather app only answers the system, so previews show an example. */
 @Composable

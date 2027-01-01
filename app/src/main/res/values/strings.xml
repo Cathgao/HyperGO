@@ -598,7 +598,7 @@
     <string name="segment_code_copied">Copied</string>
     <string name="segment_code_paste">Paste</string>
     <string name="segment_code_empty">There is nothing to show yet</string>
-    <string name="segment_code_help">One part per line: text | size=13 weight=600 color=#FF8800 x=1 y=-1 space=0.05 bg=#333482FF radius=4 pad=3,0 br. “br” starts a new line. An optional first line, @ align=center line=0.9, applies to everything</string>
+    <string name="segment_code_help">One part per line: text | size=13 weight=600 color=#FF8800 x=1 y=-1 space=0.05 bg=#333482FF radius=4 pad=3,0 br. “br” starts a new line. An optional first line, @ align=center line=0.9, applies to everything. color and bg can be there twice, the first one for light backgrounds</string>
     <string name="segment_error_option">Line %1$d: unknown option %2$s</string>
     <string name="segment_error_value">Line %1$d: %2$s has an invalid value</string>
     <string name="segment_error_token">Line %1$d: %2$s is not a known token or date pattern</string>
@@ -1797,6 +1797,7 @@
     <string name="color_brightness">Brightness</string>
     <string name="color_code_invalid">Enter 6 or 8 digits, for example %1$s</string>
     <string name="use_default_color">Use default</string>
+    <string name="color_on_light">Different color on light backgrounds</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">Connecting to LSPosed…</string>

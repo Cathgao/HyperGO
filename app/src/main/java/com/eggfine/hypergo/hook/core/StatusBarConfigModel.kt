@@ -766,6 +766,12 @@ data class StatusBarConfig(
         SegmentCodec.decode(clockSegments).text
     }
 
+    /** Whether anything has a colour of its own on a light background. */
+    val hasColorsOnLight: Boolean by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        showsClockSegments && clockSegmentText.hasColorsOnLight || fusedIconEnabled && fusedIconStyle.hasColorsOnLight ||
+            dualRowEnabled && shownRowLayout.texts.values.any { SegmentCodec.decode(it).text.hasColorsOnLight }
+    }
+
     /** Status icons follow their order in the zones of the two-row layout, or the custom order. */
     val hasIconOrder: Boolean get() = iconCustomOrderEnabled || dualRowEnabled
 

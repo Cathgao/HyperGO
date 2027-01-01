@@ -598,7 +598,7 @@
     <string name="segment_code_copied">تم النسخ</string>
     <string name="segment_code_paste">لصق</string>
     <string name="segment_code_empty">لا يوجد ما يُعرض بعد</string>
-    <string name="segment_code_help">جزء في كل سطر: النص | size=13 weight=600 color=#FF8800 x=1 y=-1 space=0.05 bg=#333482FF radius=4 pad=3,0 br. تبدأ br سطرًا جديدًا. السطر الأول الاختياري @ align=center line=0.9 يُطبَّق على الكل</string>
+    <string name="segment_code_help">جزء في كل سطر: النص | size=13 weight=600 color=#FF8800 x=1 y=-1 space=0.05 bg=#333482FF radius=4 pad=3,0 br. تبدأ br سطرًا جديدًا. السطر الأول الاختياري @ align=center line=0.9 يُطبَّق على الكل. يمكن كتابة color و bg مرتين، والأول للخلفيات الفاتحة</string>
     <string name="segment_error_option">السطر %1$d: خيار غير معروف %2$s</string>
     <string name="segment_error_value">السطر %1$d: قيمة غير صحيحة في %2$s</string>
     <string name="segment_error_token">السطر %1$d: ‏%2$s غير معروف</string>
@@ -1797,6 +1797,7 @@
     <string name="color_brightness">السطوع</string>
     <string name="color_code_invalid">أدخل 6 أو 8 خانات، مثل ⁨%1$s⁩</string>
     <string name="use_default_color">استخدام اللون الافتراضي</string>
+    <string name="color_on_light">لون مختلف على الخلفيات الفاتحة</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">جارٍ الاتصال بـ LSPosed…</string>
